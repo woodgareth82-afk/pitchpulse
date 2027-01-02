@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PitchPulse — Grassroots Football Video Analysis</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #0f172a;
+      --border: #1e293b;
+      --border-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --muted-2: #64748b;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --rose-border: rgba(244, 63, 94, 0.45);
+      --sky: #38bdf8;
+      --indigo: #818cf8;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, a, select, input, label {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.1s, opacity 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .touch {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--emerald); }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 1024px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand h1 span {
+      color: var(--emerald);
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .title-input {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      width: 100%;
+      max-width: 240px;
+      min-height: 44px;
+    }
+
+    .title-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 44px;
+      white-space: nowrap;
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      color: #e2e8f0;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+    }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #fcd34d;
+    }
+
+    .btn-amber:hover {
+      background: rgba(245, 158, 11, 0.26);
+    }
+
+    .btn-amber-solid {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0b1120;
+    }
+
+    .btn-amber-solid:hover {
+      background: #fbbf24;
+    }
+
+    .btn-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.26);
+    }
+
+    .btn-emerald-solid {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #0b1120;
+    }
+
+    .btn-emerald-solid:hover {
+      background: #34d399;
+    }
+
+    .btn-rose {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: #fda4af;
+    }
+
+    .btn-rose:hover {
+      background: rgba(244, 63, 94, 0.26);
+    }
+
+    /* Main Grid */
+    .main {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 1180px) {
+      .main {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        padding: 20px;
+        gap: 20px;
+      }
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-amber { background: var(--amber); }
+    .dot-emerald { background: var(--emerald); }
+    .dot-slate { background: var(--muted); }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-2);
+      color: #e2e8f0;
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #fcd34d;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    /* Staydia Dropdown Bar */
+    .link-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .link-row {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .select-input, .text-input {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 13px;
+      min-height: 44px;
+      outline: none;
+      width: 100%;
+    }
+
+    .select-input:focus, .text-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .link-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .add-link-form {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .add-link-form.open {
+      display: grid;
+    }
+
+    @media (min-width: 640px) {
+      .add-link-form.open {
+        grid-template-columns: 2fr 3fr auto;
+      }
+    }
+
+    /* Video Player */
+    .video-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #060a14;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-stage.drag-over {
+      background: rgba(16, 185, 129, 0.12);
+      outline: 2px dashed var(--emerald);
+      outline-offset: -4px;
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .video-stage video.active {
+      display: block;
+    }
+
+    .dropzone-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      gap: 10px;
+    }
+
+    .dropzone-overlay.hidden {
+      display: none;
+    }
+
+    .dropzone-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald);
+    }
+
+    .dropzone-overlay h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .dropzone-overlay p {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 420px;
+    }
+
+    .dropzone-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .clock-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .video-name-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px 4px;
+    }
+
+    .seek-row input[type="range"] {
+      flex: 1;
+      height: 6px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .time-text {
+      font-size: 12px;
+      color: var(--muted);
+      width: 44px;
+      text-align: center;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px 14px 14px;
+    }
+
+    @media (min-width: 640px) {
+      .controls-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .playback-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      overflow-x: auto;
+    }
+
+    .speed-btn {
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      min-height: 36px;
+      white-space: nowrap;
+    }
+
+    .speed-btn:hover {
+      color: var(--text);
+    }
+
+    .speed-btn.active {
+      background: var(--emerald-bg);
+      color: #6ee7b7;
+      border: 1px solid var(--emerald-border);
+    }
+
+    .controls-hint {
+      padding: 8px 14px;
+      background: rgba(11, 17, 32, 0.7);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    kbd {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      color: #e2e8f0;
+    }
+
+    /* Core Counts Grid */
+    .counts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .counts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .count-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      min-height: 48px;
+      text-align: left;
+    }
+
+    .count-btn:hover {
+      background: #1e293b;
+    }
+
+    .count-btn .lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .count-btn .num {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    /* Training Focus Card */
+    .focus-card {
+      border-color: rgba(16, 185, 129, 0.35);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .focus-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .focus-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .focus-body h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .focus-body p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    /* Half Tabs */
+    .half-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+    }
+
+    .half-tab {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .half-tab:hover {
+      color: var(--text);
+    }
+
+    .half-tab.active-1 {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #fcd34d;
+    }
+
+    .half-tab.active-2 {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .half-tab.active-all {
+      background: #334155;
+      border-color: #64748b;
+      color: #ffffff;
+    }
+
+    /* Pitch Controls */
+    .marker-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .marker-btn {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .marker-btn.active {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: #a7f3d0;
+    }
+
+    .vis-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .vis-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted-2);
+      margin-right: 2px;
+    }
+
+    .vis-tab {
+      padding: 6px 11px;
+      min-height: 36px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      color: var(--muted);
+    }
+
+    .vis-tab.active {
+      background: #334155;
+      border-color: #64748b;
+      color: #ffffff;
+    }
+
+    .pitch-dir {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      padding: 0 2px;
+    }
+
+    .pitch-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #047857;
+      background: #064e3b;
+      user-select: none;
+    }
+
+    #pitchSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .pitch-zone-hover {
+      fill: transparent;
+      transition: fill 0.12s;
+    }
+
+    .pitch-zone-hover:hover {
+      fill: rgba(255, 255, 255, 0.09);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .export-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Timeline */
+    .timeline-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 290px;
+      max-height: 480px;
+    }
+
+    .timeline-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tfilter-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      min-height: 32px;
+    }
+
+    .tfilter-btn.active {
+      background: #334155;
+      border-color: #64748b;
+      color: #ffffff;
+    }
+
+    .timeline-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .timeline-item:hover {
+      background: #1e293b;
+      border-color: var(--emerald-border);
+    }
+
+    .ti-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ti-time {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .ti-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ti-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ti-note {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .del-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      color: var(--muted-2);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover {
+      background: var(--rose-bg);
+      color: #fda4af;
+    }
+
+    .empty-state {
+      padding: 36px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted-2);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 90vw;
+    }
+
+    .toast {
+      background: #064e3b;
+      border: 1px solid var(--emerald-border);
+      color: #d1fae5;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      transition: opacity 0.25s;
+    }
+
+    .toast.error {
+      background: #4c0519;
+      border-color: var(--rose-border);
+      color: #fecdd3;
+    }
+
+    .toast.info {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-box h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Hidden file input */
+    .sr-file {
+      display: none;
+    }
+
+    /* Print-Only Header */
+    .print-only {
+      display: none;
+    }
+
+    /* Dedicated @media print fallback */
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11px !important;
+      }
+      .no-print { display: none !important; }
+      .print-only {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #111827;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+      .main {
+        display: block !important;
+        padding: 0 !important;
+      }
+      .card {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        margin-bottom: 12px !important;
+        break-inside: avoid;
+      }
+      .card * {
+        color: #111827 !important;
+        background: transparent !important;
+        border-color: #d1d5db !important;
+      }
+      .timeline-card {
+        max-height: none !important;
+      }
+      .timeline-list {
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap no-print"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <h3 id="confirmTitle">Confirm Action</h3>
+      <p id="confirmMsg">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn">Cancel</button>
+        <button id="confirmOk" class="btn btn-rose">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print-Only Header -->
+  <div class="print-only">
+    <div>
+      <h1 id="printHeaderTitle" style="font-size:18px;font-weight:800;">PitchPulse Match Analysis</h1>
+      <div id="printHeaderMeta" style="font-size:11px;color:#4b5563;">Coaching Sheet</div>
+    </div>
+    <div id="printHeaderDate" style="font-size:11px;color:#4b5563;font-weight:700;"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header no-print">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand">
+          <div class="logo-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1>Pitch<span>Pulse</span></h1>
+            <p>Grassroots Match Analysis &bull; Offline-Safe</p>
+          </div>
+        </div>
+        <input id="matchTitleInput" class="title-input" type="text" value="U14 vs Rovers" placeholder="Match Title..." />
+      </div>
+
+      <div class="header-actions">
+        <a href="https://staydiasports.com/dashboard/edit-webtv/41/videos" target="_blank" rel="noopener noreferrer" class="btn btn-amber">
+          Staydia Videos &nearr;
+        </a>
+        <button id="exportJsonBtn" class="btn">Export JSON</button>
+        <button id="exportCsvBtn" class="btn">Export CSV</button>
+        <label class="btn btn-emerald" style="cursor:pointer;">
+          Import JSON
+          <input id="importJsonInput" class="sr-file" type="file" accept=".json,application/json" />
+        </label>
+        <button id="clearBoardBtn" class="btn btn-rose">Clear Board</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <!-- LEFT COLUMN -->
+    <div class="col">
+
+      <!-- Saved Match Video Links Dropdown Manager -->
+      <section class="card no-print">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="dot dot-amber"></span>
+            Saved Match Video Links
+          </div>
+          <button id="toggleAddLinkBtn" class="btn btn-emerald" style="min-height:36px;padding:0 10px;">
+            + Add Video Link
+          </button>
+        </div>
+        <div class="link-row">
+          <select id="savedVideosSelect" class="select-input"></select>
+          <div class="link-btn-group">
+            <button id="openLinkBtn" class="btn btn-amber-solid">Open Link</button>
+            <button id="removeLinkBtn" class="btn">Remove</button>
+          </div>
+        </div>
+        <form id="addLinkForm" class="add-link-form">
+          <input id="newLinkTitle" class="text-input" type="text" placeholder="Video Title (e.g. U14 vs Town)" required />
+          <input id="newLinkUrl" class="text-input" type="url" placeholder="https://staydiasports.com/videos/..." required />
+          <button type="submit" class="btn btn-emerald-solid">Save</button>
+        </form>
+      </section>
+
+      <!-- Local Video Player -->
+      <section class="card video-card no-print">
+        <div id="videoStage" class="video-stage">
+          <video id="matchVideo" playsinline preload="metadata"></video>
+
+          <div id="dropzoneOverlay" class="dropzone-overlay">
+            <div class="dropzone-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.5-2.25A1 1 0 0121 8.6v6.8a1 1 0 01-1.5.85L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"></path>
+              </svg>
+            </div>
+            <h2>Drop Local MP4 / MOV / WebM Video</h2>
+            <p>Plays 100% locally in your browser with zero uploads, or use the match clock below with the pre-loaded demo data.</p>
+            <div class="dropzone-btns">
+              <label class="btn btn-emerald-solid" style="cursor:pointer;">
+                Choose Video File
+                <input id="videoFileInput" class="sr-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/*" />
+              </label>
+              <a href="https://staydiasports.com/dashboard/edit-webtv/41/videos" target="_blank" rel="noopener noreferrer" class="btn btn-amber">
+                Upload / Get Videos from Staydia Sports &nearr;
+              </a>
+            </div>
+          </div>
+
+          <div class="clock-overlay">
+            <span id="clockDot" class="dot dot-amber"></span>
+            <span id="clockOverlay" class="mono">00:00</span>
+            <span id="clockHalfBadge" class="badge badge-amber" style="font-size:10px;padding:1px 6px;">1ST</span>
+          </div>
+          <div id="videoNameBadge" class="video-name-badge"></div>
+        </div>
+
+        <div class="seek-row">
+          <span id="currentTimeText" class="time-text mono">00:00</span>
+          <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" />
+          <span id="durationTimeText" class="time-text mono">90:00</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="playback-btns">
+            <button id="skipBackBtn" class="btn">-5s</button>
+            <button id="playPauseBtn" class="btn btn-emerald-solid" style="min-width:96px;">Play</button>
+            <button id="skipFwdBtn" class="btn">+5s</button>
+          </div>
+          <div class="speed-group">
+            <span style="font-size:10px;font-weight:800;color:#64748b;padding:0 4px;text-transform:uppercase;">Speed</span>
+            <button data-speed="0.5" class="speed-btn">0.5x</button>
+            <button data-speed="0.75" class="speed-btn">0.75x</button>
+            <button data-speed="1" class="speed-btn active">1x</button>
+            <button data-speed="1.25" class="speed-btn">1.25x</button>
+            <button data-speed="1.5" class="speed-btn">1.5x</button>
+            <button data-speed="2" class="speed-btn">2x</button>
+          </div>
+        </div>
+
+        <div class="controls-hint">
+          <span>Shortcuts: <kbd>Space</kbd> Play/Pause &bull; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> -5s / +5s</span>
+          <span>Click any event in the timeline to jump 3s prior</span>
+        </div>
+      </section>
+
+      <!-- Quick Tags & Six Core Team Counts -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Quick Tags &amp; Six Core Team Counts</div>
+          <span id="coreHalfBadge" class="badge badge-amber">1st Half</span>
+        </div>
+        <div id="coreCounts" class="counts-grid"></div>
+      </section>
+
+      <!-- Wednesday Training Focus -->
+      <section class="card focus-card">
+        <div class="focus-icon no-print">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+        </div>
+        <div id="trainingFocus" class="focus-body"></div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col">
+
+      <!-- Half Tabs -->
+      <div class="half-tabs no-print">
+        <button data-half="1" class="half-tab active-1">1st Half (Amber)</button>
+        <button data-half="2" class="half-tab">2nd Half (Emerald)</button>
+        <button data-half="ALL" class="half-tab">All Halves</button>
+      </div>
+
+      <!-- Interactive 9-Zone SVG Pitch Map -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Interactive 9-Zone Pitch Map</div>
+          <span style="font-size:11px;color:#94a3b8;">Tap pitch zone to tag</span>
+        </div>
+
+        <!-- Active Tag Selector -->
+        <div class="marker-selector no-print">
+          <button data-marker="WON" class="marker-btn active">● Won</button>
+          <button data-marker="LOST" class="marker-btn">✕ Lost</button>
+          <button data-marker="SHOT" class="marker-btn">○ Shot</button>
+        </div>
+
+        <!-- Visibility Toggle Tabs -->
+        <div class="vis-row no-print">
+          <span class="vis-label">Show:</span>
+          <button data-vis="ALL" class="vis-tab active">All</button>
+          <button data-vis="WON" class="vis-tab">● Won</button>
+          <button data-vis="LOST" class="vis-tab">✕ Lost</button>
+          <button data-vis="SHOT" class="vis-tab">○ Shot</button>
+        </div>
+
+        <div class="pitch-dir">
+          <span>Defensive 3rd</span>
+          <span style="color:#10b981;">Attacking &rarr;</span>
+          <span>Attacking 3rd</span>
+        </div>
+
+        <div class="pitch-wrap">
+          <svg id="pitchSvg" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg">
+            <!-- Grass Stripes -->
+            <rect x="0" y="0" width="600" height="360" fill="#064e3b"></rect>
+            <rect x="0" y="0" width="60" height="360" fill="#065f46" opacity="0.5"></rect>
+            <rect x="120" y="0" width="60" height="360" fill="#065f46" opacity="0.5"></rect>
+            <rect x="240" y="0" width="60" height="360" fill="#065f46" opacity="0.5"></rect>
+            <rect x="360" y="0" width="60" height="360" fill="#065f46" opacity="0.5"></rect>
+            <rect x="480" y="0" width="60" height="360" fill="#065f46" opacity="0.5"></rect>
+
+            <!-- Outer Boundary -->
+            <rect x="12" y="12" width="576" height="336" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"></rect>
+            <!-- Halfway Line & Center Circle -->
+            <line x1="300" y1="12" x2="300" y2="348" stroke="rgba(255,255,255,0.65)" stroke-width="2"></line>
+            <circle cx="300" cy="180" r="46" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></circle>
+            <circle cx="300" cy="180" r="3" fill="rgba(255,255,255,0.9)"></circle>
+
+            <!-- Left Penalty Area & 6-Yard Box -->
+            <rect x="12" y="88" width="84" height="184" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></rect>
+            <rect x="12" y="132" width="28" height="96" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></rect>
+            <circle cx="68" cy="180" r="2.5" fill="rgba(255,255,255,0.9)"></circle>
+            <path d="M 96 146 A 38 38 0 0 1 96 214" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.8"></path>
+
+            <!-- Right Penalty Area & 6-Yard Box -->
+            <rect x="504" y="88" width="84" height="184" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></rect>
+            <rect x="560" y="132" width="28" height="96" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></rect>
+            <circle cx="532" cy="180" r="2.5" fill="rgba(255,255,255,0.9)"></circle>
+            <path d="M 504 146 A 38 38 0 0 0 504 214" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.8"></path>
+
+            <!-- Corner Arcs -->
+            <path d="M 12 24 A 12 12 0 0 0 24 12" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.6"></path>
+            <path d="M 576 12 A 12 12 0 0 0 588 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.6"></path>
+            <path d="M 12 336 A 12 12 0 0 1 24 348" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.6"></path>
+            <path d="M 576 348 A 12 12 0 0 1 588 336" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.6"></path>
+
+            <!-- 9-Zone Dashed Grid -->
+            <line x1="204" y1="12" x2="204" y2="348" stroke="rgba(255,255,255,0.34)" stroke-width="1.4" stroke-dasharray="6,5"></line>
+            <line x1="396" y1="12" x2="396" y2="348" stroke="rgba(255,255,255,0.34)" stroke-width="1.4" stroke-dasharray="6,5"></line>
+            <line x1="12" y1="124" x2="588" y2="124" stroke="rgba(255,255,255,0.34)" stroke-width="1.4" stroke-dasharray="6,5"></line>
+            <line x1="12" y1="236" x2="588" y2="236" stroke="rgba(255,255,255,0.34)" stroke-width="1.4" stroke-dasharray="6,5"></line>
+
+            <!-- Zone Labels -->
+            <g fill="rgba(255,255,255,0.45)" font-size="11" font-weight="700" font-family="sans-serif" text-anchor="middle" pointer-events="none">
+              <text x="108" y="34">D-L</text>
+              <text x="300" y="34">M-L</text>
+              <text x="492" y="34">A-L</text>
+              <text x="108" y="146">D-C</text>
+              <text x="300" y="146">M-C</text>
+              <text x="492" y="146">A-C</text>
+              <text x="108" y="258">D-R</text>
+              <text x="300" y="258">M-R</text>
+              <text x="492" y="258">A-R</text>
+            </g>
+
+            <!-- Hover Zones (stripped on export/print) -->
+            <g class="hover-overlay" data-no-print="true">
+              <rect class="pitch-zone-hover" x="12" y="12" width="192" height="112"></rect>
+              <rect class="pitch-zone-hover" x="204" y="12" width="192" height="112"></rect>
+              <rect class="pitch-zone-hover" x="396" y="12" width="192" height="112"></rect>
+              <rect class="pitch-zone-hover" x="12" y="124" width="192" height="112"></rect>
+              <rect class="pitch-zone-hover" x="204" y="124" width="192" height="112"></rect>
+              <rect class="pitch-zone-hover" x="396" y="124" width="192" height="112"></rect>
+              <rect class="pitch-zone-hover" x="12" y="236" width="192" height="112"></rect>
+              <rect class="pitch-zone-hover" x="204" y="236" width="192" height="112"></rect>
+              <rect class="pitch-zone-hover" x="396" y="236" width="192" height="112"></rect>
+            </g>
+
+            <!-- Markers Layer -->
+            <g id="pitchMarkersLayer"></g>
+          </svg>
+        </div>
+
+        <div class="legend-row">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot dot-amber"></span> 1st Half</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot dot-emerald"></span> 2nd Half</span>
+          </div>
+          <span>● Won &nbsp; ✕ Lost &nbsp; ○ Shot</span>
+        </div>
+
+        <!-- Physical Export Tabs -->
+        <div class="export-tabs no-print">
+          <button id="downloadPngBtn" class="btn">Download PNG</button>
+          <button id="downloadSvgBtn" class="btn">Download SVG</button>
+          <button id="printSheetBtn" class="btn btn-emerald">Print Sheet</button>
+        </div>
+      </section>
+
+      <!-- Event Timeline -->
+      <section class="card timeline-card">
+        <div class="card-header">
+          <div class="card-title">
+            Event Timeline
+            <span id="timelineCountBadge" class="badge badge-emerald">0</span>
+          </div>
+          <div class="timeline-filters no-print">
+            <button data-tfilter="ALL" class="tfilter-btn active">All</button>
+            <button data-tfilter="WON" class="tfilter-btn">Won</button>
+            <button data-tfilter="LOST" class="tfilter-btn">Lost</button>
+            <button data-tfilter="SHOT" class="tfilter-btn">Shot</button>
+          </div>
+        </div>
+        <div id="eventTimeline" class="timeline-list"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe localStorage wrapper for file:// and private browsing
+      var safeStorage = {
+        get: function (key, fallback) {
+          try {
+            var val = window.localStorage.getItem(key);
+            return val !== null ? val : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        },
+        set: function (key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {
+            // Silently ignore SecurityError on restricted file:// contexts
+          }
+        }
+      };
+
+      var LINKS_KEY = 'pitchpulse_staydia_links_v1';
+      var DEFAULT_LINKS = [
+        { title: 'Match Video #11569', url: 'https://staydiasports.com/videos/11569' }
+      ];
+
+      // Distinct Demo Data per Half
+      var DEMO_EVENTS = [
+        // 1st Half (Amber): defensive-third turnovers, deep ball wins, long-range shots
+        { id: 'h1-1', half: 1, timestamp: 145, type: 'LOST', label: 'Ball Lost', zone: 'D-C', x: 132, y: 178, note: 'Turnover playing out central' },
+        { id: 'h1-2', half: 1, timestamp: 312, type: 'LOST', label: 'Ball Lost', zone: 'D-L', x: 118, y: 82, note: 'Pressed on left touchline' },
+        { id: 'h1-3', half: 1, timestamp: 498, type: 'WON', label: 'Ball Won', zone: 'D-R', x: 162, y: 286, note: 'Deep recovery interception' },
+        { id: 'h1-4', half: 1, timestamp: 724, type: 'LOST', label: 'Ball Lost', zone: 'D-C', x: 158, y: 204, note: 'Short pass intercepted' },
+        { id: 'h1-5', half: 1, timestamp: 910, type: 'SHOT', label: 'Shot', zone: 'A-L', x: 432, y: 108, note: 'Long-range effort wide' },
+        { id: 'h1-6', half: 1, timestamp: 1185, type: 'WON', label: 'Ball Won', zone: 'D-C', x: 184, y: 168, note: 'Strong tackle in own third' },
+        { id: 'h1-7', half: 1, timestamp: 1420, type: 'SHOT', label: 'Shot', zone: 'A-C', x: 446, y: 192, note: 'Driven shot outside box' },
+        { id: 'h1-8', half: 1, timestamp: 1610, type: 'KEYPASS', label: 'Key Pass', zone: 'M-C', x: null, y: null, note: 'Switch of play to wide channel' },
+        { id: 'h1-9', half: 1, timestamp: 1745, type: 'TACKLE', label: 'Tackle', zone: 'D-R', x: null, y: null, note: 'Clean recovery challenge' },
+        // 2nd Half (Emerald): high-press wins, final-third entries, shots inside the box
+        { id: 'h2-1', half: 2, timestamp: 2790, type: 'WON', label: 'Ball Won', zone: 'M-C', x: 342, y: 164, note: 'Counter-press win in midfield' },
+        { id: 'h2-2', half: 2, timestamp: 3015, type: 'WON', label: 'Ball Won', zone: 'A-L', x: 448, y: 92, note: 'High press trap forced error' },
+        { id: 'h2-3', half: 2, timestamp: 3180, type: 'KEYPASS', label: 'Key Pass', zone: 'A-C', x: null, y: null, note: 'Through-ball into penalty box' },
+        { id: 'h2-4', half: 2, timestamp: 3340, type: 'SHOT', label: 'Shot', zone: 'A-C', x: 528, y: 172, note: 'One-touch finish inside box' },
+        { id: 'h2-5', half: 2, timestamp: 3610, type: 'WON', label: 'Ball Won', zone: 'A-R', x: 462, y: 268, note: 'Regained ball on right wing' },
+        { id: 'h2-6', half: 2, timestamp: 3890, type: 'SETPIECE', label: 'Set Piece', zone: 'A-R', x: null, y: null, note: 'In-swinging corner kick' },
+        { id: 'h2-7', half: 2, timestamp: 4105, type: 'SHOT', label: 'Shot', zone: 'A-C', x: 542, y: 202, note: 'Shot from 8 yards, saved' },
+        { id: 'h2-8', half: 2, timestamp: 4380, type: 'WON', label: 'Ball Won', zone: 'M-R', x: 365, y: 256, note: 'Quick step-in interception' },
+        { id: 'h2-9', half: 2, timestamp: 4620, type: 'TACKLE', label: 'Tackle', zone: 'M-C', x: null, y: null, note: 'Stopped counter-attack' }
+      ];
+
+      var state = {
+        activeHalf: '1',
+        activeMarker: 'WON',
+        pitchVis: 'ALL',
+        timelineFilter: 'ALL',
+        events: DEMO_EVENTS.slice(),
+        savedLinks: [],
+        hasVideo: false,
+        demoClock: 145,
+        demoTimer: null,
+        isPlayingDemo: false
+      };
+
+      // DOM helpers
+      function $(id) { return document.getElementById(id); }
+
+      var matchTitleInput = $('matchTitleInput');
+      var savedVideosSelect = $('savedVideosSelect');
+      var openLinkBtn = $('openLinkBtn');
+      var removeLinkBtn = $('removeLinkBtn');
+      var toggleAddLinkBtn = $('toggleAddLinkBtn');
+      var addLinkForm = $('addLinkForm');
+      var newLinkTitle = $('newLinkTitle');
+      var newLinkUrl = $('newLinkUrl');
+
+      var videoStage = $('videoStage');
+      var video = $('matchVideo');
+      var dropzoneOverlay = $('dropzoneOverlay');
+      var videoFileInput = $('videoFileInput');
+      var videoNameBadge = $('videoNameBadge');
+      var playPauseBtn = $('playPauseBtn');
+      var skipBackBtn = $('skipBackBtn');
+      var skipFwdBtn = $('skipFwdBtn');
+      var seekBar = $('seekBar');
+      var currentTimeText = $('currentTimeText');
+      var durationTimeText = $('durationTimeText');
+      var clockOverlay = $('clockOverlay');
+      var clockDot = $('clockDot');
+      var clockHalfBadge = $('clockHalfBadge');
+
+      var pitchSvg = $('pitchSvg');
+      var pitchMarkersLayer = $('pitchMarkersLayer');
+      var coreCountsEl = $('coreCounts');
+      var coreHalfBadge = $('coreHalfBadge');
+      var trainingFocusEl = $('trainingFocus');
+      var eventTimelineEl = $('eventTimeline');
+      var timelineCountBadge = $('timelineCountBadge');
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function getCurrentTime() {
+        return state.hasVideo ? video.currentTime : state.demoClock;
+      }
+
+      function getActiveHalfLabel() {
+        if (state.activeHalf === '1') return '1st Half';
+        if (state.activeHalf === '2') return '2nd Half';
+        return 'All Halves';
+      }
+
+      function getHalfEvents() {
+        if (state.activeHalf === 'ALL') return state.events;
+        return state.events.filter(function (e) { return String(e.half) === state.activeHalf; });
+      }
+
+      function getZoneLabel(x, y) {
+        var third = x < 204 ? 'D' : x > 396 ? 'A' : 'M';
+        var ch = y < 124 ? 'L' : y > 236 ? 'R' : 'C';
+        return third + '-' + ch;
+      }
+
+      function showToast(msg, type) {
+        var wrap = $('toastWrap');
+        var el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
+        }, 2500);
+      }
+
+      function openConfirm(title, message, onOk) {
+        var modal = $('confirmModal');
+        $('confirmTitle').textContent = title;
+        $('confirmMsg').textContent = message;
+        modal.classList.add('open');
+        var close = function () { modal.classList.remove('open'); };
+        $('confirmCancel').onclick = close;
+        $('confirmOk').onclick = function () { close(); onOk(); };
+      }
+
+      // Saved Links (safeStorage)
+      function loadLinks() {
+        var raw = safeStorage.get(LINKS_KEY, '');
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.savedLinks = parsed;
+              return;
+            }
+          } catch (e) {}
+        }
+        state.savedLinks = DEFAULT_LINKS.slice();
+      }
+
+      function saveLinks() {
+        safeStorage.set(LINKS_KEY, JSON.stringify(state.savedLinks));
+      }
+
+      function renderLinks() {
+        savedVideosSelect.innerHTML = '';
+        if (state.savedLinks.length === 0) {
+          var empty = document.createElement('option');
+          empty.value = '';
+          empty.textContent = 'No saved links — click + Add Video Link';
+          savedVideosSelect.appendChild(empty);
+          return;
+        }
+        state.savedLinks.forEach(function (link, idx) {
+          var opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = link.title + ' (' + link.url + ')';
+          savedVideosSelect.appendChild(opt);
+        });
+      }
+
+      toggleAddLinkBtn.addEventListener('click', function () {
+        addLinkForm.classList.toggle('open');
+      });
+
+      addLinkForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = newLinkTitle.value.trim();
+        var url = newLinkUrl.value.trim();
+        if (!title || !url) return;
+        state.savedLinks.push({ title: title, url: url });
+        saveLinks();
+        renderLinks();
+        savedVideosSelect.value = String(state.savedLinks.length - 1);
+        newLinkTitle.value = '';
+        newLinkUrl.value = '';
+        addLinkForm.classList.remove('open');
+        showToast('Saved "' + title + '"');
+      });
+
+      openLinkBtn.addEventListener('click', function () {
+        var link = state.savedLinks[Number(savedVideosSelect.value)];
+        if (!link) return showToast('No video link selected.', 'error');
+        window.open(link.url, '_blank', 'noopener,noreferrer');
+      });
+
+      removeLinkBtn.addEventListener('click', function () {
+        var idx = Number(savedVideosSelect.value);
+        if (!state.savedLinks[idx]) return;
+        var removed = state.savedLinks.splice(idx, 1)[0];
+        saveLinks();
+        renderLinks();
+        showToast('Removed "' + removed.title + '"', 'info');
+      });
+
+      // Video Player
+      function loadLocalVideo(file) {
+        if (!file) return;
+        try {
+          if (video.src) URL.revokeObjectURL(video.src);
+          video.src = URL.createObjectURL(file);
+          video.classList.add('active');
+          dropzoneOverlay.classList.add('hidden');
+          videoNameBadge.textContent = file.name;
+          videoNameBadge.style.display = 'block';
+          state.hasVideo = true;
+          stopDemoClock();
+          showToast('Loaded video: ' + file.name);
+        } catch (err) {
+          showToast('Could not load video file.', 'error');
+        }
+      }
+
+      videoFileInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) loadLocalVideo(e.target.files[0]);
+      });
+
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        videoStage.addEventListener(ev, function (e) {
+          e.preventDefault();
+          videoStage.classList.add('drag-over');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (ev) {
+        videoStage.addEventListener(ev, function (e) {
+          e.preventDefault();
+          videoStage.classList.remove('drag-over');
+        });
+      });
+
+      videoStage.addEventListener('drop', function (e) {
+        var file = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files[0] : null;
+        if (file && file.type.indexOf('video/') === 0) loadLocalVideo(file);
+        else showToast('Please drop an MP4, MOV, or WebM video.', 'error');
+      });
+
+      function stopDemoClock() {
+        if (state.demoTimer) clearInterval(state.demoTimer);
+        state.demoTimer = null;
+        state.isPlayingDemo = false;
+        playPauseBtn.textContent = 'Play';
+      }
+
+      function togglePlayPause() {
+        if (state.hasVideo) {
+          if (video.paused) video.play().catch(function () {});
+          else video.pause();
+        } else {
+          if (state.isPlayingDemo) {
+            stopDemoClock();
+          } else {
+            state.isPlayingDemo = true;
+            playPauseBtn.textContent = 'Pause';
+            state.demoTimer = setInterval(function () {
+              state.demoClock = Math.min(5400, state.demoClock + 1);
+              syncClockUI();
+            }, 1000);
+          }
+        }
+      }
+
+      function skipSeconds(delta) {
+        if (state.hasVideo) {
+          video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + delta));
+        } else {
+          state.demoClock = Math.max(0, Math.min(5400, state.demoClock + delta));
+          syncClockUI();
+        }
+      }
+
+      function jumpToTime(sec) {
+        var t = Math.max(0, sec);
+        if (state.hasVideo) {
+          video.currentTime = Math.min(video.duration || t, t);
+          video.play().catch(function () {});
+        } else {
+          state.demoClock = t;
+          syncClockUI();
+        }
+      }
+
+      function syncClockUI() {
+        var cur = getCurrentTime();
+        var dur = state.hasVideo ? (video.duration || 0) : 5400;
+        var text = formatTime(cur);
+        clockOverlay.textContent = text;
+        currentTimeText.textContent = text;
+        durationTimeText.textContent = formatTime(dur);
+        if (dur > 0) seekBar.value = String((cur / dur) * 100);
+      }
+
+      playPauseBtn.addEventListener('click', togglePlayPause);
+      skipBackBtn.addEventListener('click', function () { skipSeconds(-5); });
+      skipFwdBtn.addEventListener('click', function () { skipSeconds(5); });
+      video.addEventListener('play', function () { playPauseBtn.textContent = 'Pause'; });
+      video.addEventListener('pause', function () { playPauseBtn.textContent = 'Play'; });
+      video.addEventListener('timeupdate', syncClockUI);
+      video.addEventListener('loadedmetadata', syncClockUI);
+
+      seekBar.addEventListener('input', function () {
+        var pct = parseFloat(seekBar.value) / 100;
+        if (state.hasVideo && video.duration) video.currentTime = pct * video.duration;
+        else {
+          state.demoClock = pct * 5400;
+          syncClockUI();
+        }
+      });
+
+      document.querySelectorAll('.speed-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var speed = Number(btn.getAttribute('data-speed'));
+          video.playbackRate = speed;
+          document.querySelectorAll('.speed-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          showToast('Playback speed: ' + speed + 'x', 'info');
+        });
+      });
+
+      window.addEventListener('keydown', function (e) {
+        var tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.code === 'Space') { e.preventDefault(); togglePlayPause(); }
+        else if (e.code === 'ArrowLeft') { e.preventDefault(); skipSeconds(-5); }
+        else if (e.code === 'ArrowRight') { e.preventDefault(); skipSeconds(5); }
+      });
+
+      // Half Tabs
+      document.querySelectorAll('.half-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeHalf = btn.getAttribute('data-half');
+          document.querySelectorAll('.half-tab').forEach(function (b) {
+            b.className = 'half-tab';
+          });
+          if (state.activeHalf === '1') {
+            btn.classList.add('active-1');
+            clockDot.className = 'dot dot-amber';
+            clockHalfBadge.textContent = '1ST';
+            clockHalfBadge.className = 'badge badge-amber';
+          } else if (state.activeHalf === '2') {
+            btn.classList.add('active-2');
+            clockDot.className = 'dot dot-emerald';
+            clockHalfBadge.textContent = '2ND';
+            clockHalfBadge.className = 'badge badge-emerald';
+          } else {
+            btn.classList.add('active-all');
+            clockDot.className = 'dot dot-slate';
+            clockHalfBadge.textContent = 'ALL';
+            clockHalfBadge.className = 'badge';
+          }
+          renderAll();
+        });
+      });
+
+      // Active Pitch Marker Type
+      document.querySelectorAll('.marker-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeMarker = btn.getAttribute('data-marker');
+          document.querySelectorAll('.marker-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        });
+      });
+
+      // Visibility Toggles
+      document.querySelectorAll('.vis-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.pitchVis = btn.getAttribute('data-vis');
+          document.querySelectorAll('.vis-tab').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          renderPitchMarkers();
+        });
+      });
+
+      // Timeline Filters
+      document.querySelectorAll('.tfilter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.timelineFilter = btn.getAttribute('data-tfilter');
+          document.querySelectorAll('.tfilter-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          renderTimeline();
+        });
+      });
+
+      // Pitch Click to Tag
+      pitchSvg.addEventListener('click', function (e) {
+        var rect = pitchSvg.getBoundingClientRect();
+        var x = Math.round(Math.max(18, Math.min(582, ((e.clientX - rect.left) / rect.width) * 600)));
+        var y = Math.round(Math.max(18, Math.min(342, ((e.clientY - rect.top) / rect.height) * 360)));
+        var zone = getZoneLabel(x, y);
+        var half = state.activeHalf === '2' ? 2 : 1;
+        var type = state.activeMarker;
+        var label = type === 'WON' ? 'Ball Won' : type === 'LOST' ? 'Ball Lost' : 'Shot';
+        var ev = {
+          id: 'ev-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          half: half,
+          timestamp: Math.round(getCurrentTime()),
+          type: type,
+          label: label,
+          zone: zone,
+          x: x,
+          y: y,
+          note: 'Tagged in ' + zone
+        };
+        state.events.push(ev);
+        state.events.sort(function (a, b) { return a.timestamp - b.timestamp; });
+        renderAll();
+        showToast(label + ' (' + zone + ') logged @ ' + formatTime(ev.timestamp));
+      });
+
+      // Render Pitch Markers
+      function renderPitchMarkers() {
+        pitchMarkersLayer.innerHTML = '';
+        var list = getHalfEvents().filter(function (e) {
+          return e.x !== null && e.y !== null && (state.pitchVis === 'ALL' || e.type === state.pitchVis);
+        });
+        list.forEach(function (ev) {
+          var color = ev.half === 1 ? '#f59e0b' : '#10b981';
+          var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.style.cursor = 'pointer';
+          g.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var target = Math.max(0, ev.timestamp - 3);
+            jumpToTime(target);
+            showToast('Jumped to ' + formatTime(target), 'info');
+          });
+          var t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+          t.textContent = '[H' + ev.half + '] ' + formatTime(ev.timestamp) + ' ' + ev.label + ' (' + ev.zone + ')';
+          g.appendChild(t);
+
+          if (ev.type === 'WON') {
+            var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c.setAttribute('cx', ev.x); c.setAttribute('cy', ev.y); c.setAttribute('r', '7.5');
+            c.setAttribute('fill', color); c.setAttribute('stroke', '#0b1120'); c.setAttribute('stroke-width', '2');
+            g.appendChild(c);
+          } else if (ev.type === 'LOST') {
+            var d = 6.5;
+            var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            p.setAttribute('d', 'M ' + (ev.x - d) + ' ' + (ev.y - d) + ' L ' + (ev.x + d) + ' ' + (ev.y + d) + ' M ' + (ev.x + d) + ' ' + (ev.y - d) + ' L ' + (ev.x - d) + ' ' + (ev.y + d));
+            p.setAttribute('stroke', color); p.setAttribute('stroke-width', '3.4'); p.setAttribute('stroke-linecap', 'round');
+            g.appendChild(p);
+          } else if (ev.type === 'SHOT') {
+            var s = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            s.setAttribute('cx', ev.x); s.setAttribute('cy', ev.y); s.setAttribute('r', '8.5');
+            s.setAttribute('fill', 'rgba(11,17,32,0.45)'); s.setAttribute('stroke', color); s.setAttribute('stroke-width', '3');
+            g.appendChild(s);
+          }
+          pitchMarkersLayer.appendChild(g);
+        });
+      }
+
+      // Render Six Core Team Counts & Quick Tags
+      function renderCoreCounts() {
+        var halfEvents = getHalfEvents();
+        coreHalfBadge.textContent = getActiveHalfLabel();
+        coreHalfBadge.className = state.activeHalf === '1' ? 'badge badge-amber' : state.activeHalf === '2' ? 'badge badge-emerald' : 'badge';
+
+        var defs = [
+          { type: 'WON', label: '● Ball Won', color: '#34d399' },
+          { type: 'LOST', label: '✕ Ball Lost', color: '#fbbf24' },
+          { type: 'SHOT', label: '○ Shots', color: '#38bdf8' },
+          { type: 'KEYPASS', label: '➔ Key Passes', color: '#818cf8' },
+          { type: 'TACKLE', label: '◆ Tackles', color: '#2dd4bf' },
+          { type: 'SETPIECE', label: '⚑ Set Pieces', color: '#fb7185' }
+        ];
+
+        coreCountsEl.innerHTML = '';
+        defs.forEach(function (d) {
+          var count = halfEvents.filter(function (e) { return e.type === d.type; }).length;
+          var btn = document.createElement('button');
+          btn.className = 'count-btn';
+          btn.innerHTML = '<span class="lbl">' + d.label + '</span><span class="num mono" style="color:' + d.color + ';">' + count + '</span>';
+          btn.addEventListener('click', function () {
+            // Also update active pitch marker if pitch-mappable
+            if (d.type === 'WON' || d.type === 'LOST' || d.type === 'SHOT') {
+              state.activeMarker = d.type;
+              document.querySelectorAll('.marker-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-marker') === d.type);
+              });
+            }
+            var half = state.activeHalf === '2' ? 2 : 1;
+            var ev = {
+              id: 'qt-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+              half: half,
+              timestamp: Math.round(getCurrentTime()),
+              type: d.type,
+              label: d.label.replace(/^.\s/, ''),
+              zone: 'QUICK',
+              x: null,
+              y: null,
+              note: 'Quick tag'
+            };
+            state.events.push(ev);
+            state.events.sort(function (a, b) { return a.timestamp - b.timestamp; });
+            renderAll();
+            showToast('+1 ' + ev.label + ' @ ' + formatTime(ev.timestamp));
+          });
+          coreCountsEl.appendChild(btn);
+        });
+      }
+
+      // Render Wednesday Training Focus
+      function renderTrainingFocus() {
+        var list = getHalfEvents();
+        if (list.length === 0) {
+          trainingFocusEl.innerHTML =
+            '<div class="card-title" style="color:#34d399;">Wednesday Training Focus</div>' +
+            '<h3>Tag events to generate your focus</h3>' +
+            '<p>Click zones on the 9-zone pitch map or tap quick tags to surface actionable training drills.</p>';
+          return;
+        }
+
+        var defLosses = list.filter(function (e) { return e.type === 'LOST' && (e.x === null || e.x < 204); }).length;
+        var highWins = list.filter(function (e) { return e.type === 'WON' && e.x !== null && e.x >= 300; }).length;
+        var boxShots = list.filter(function (e) { return e.type === 'SHOT' && e.x !== null && e.x >= 490; }).length;
+        var longShots = list.filter(function (e) { return e.type === 'SHOT' && e.x !== null && e.x < 490; }).length;
+
+        var title = 'Balanced Possession & Transition';
+        var badge = list.length + ' events analyzed';
+        var desc = 'Keep tagging turnovers, ball wins, and shot locations to sharpen your next Wednesday session plan.';
+
+        if (defLosses >= 2 && defLosses >= highWins) {
+          title = 'Build-Out Under Pressure (4v2 / 5v2 Rondo)';
+          badge = defLosses + ' defensive turnovers';
+          desc = 'Most turnovers occurred in the defensive third. Run a build-out rondo rewarding calm first-touch escape passes through central and wide outlets.';
+        } else if (highWins >= 2 && boxShots >= 1) {
+          title = 'High Press & Finishing';
+          badge = highWins + ' high wins • ' + boxShots + ' box shots';
+          desc = 'High pressing created quality chances inside the box. Reinforce 5-second counter-press triggers followed by 1-touch cutback finishing drills.';
+        } else if (longShots >= 2) {
+          title = 'Patience & Final-Third Penetration';
+          badge = longShots + ' long-range shots';
+          desc = 'Shots are being taken from outside the area. Play a small-sided game where goals only count when finished inside the marked box.';
+        }
+
+        trainingFocusEl.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">' +
+          '<div class="card-title" style="color:#34d399;">Wednesday Training Focus</div>' +
+          '<span class="badge">' + badge + '</span></div>' +
+          '<h3>' + title + '</h3>' +
+          '<p>' + desc + '</p>';
+      }
+
+      // Render Timeline
+      function renderTimeline() {
+        var list = getHalfEvents().filter(function (e) {
+          return state.timelineFilter === 'ALL' || e.type === state.timelineFilter;
+        });
+        timelineCountBadge.textContent = String(list.length);
+
+        if (list.length === 0) {
+          eventTimelineEl.innerHTML = '<div class="empty-state">No events match the current filter.</div>';
+          return;
+        }
+
+        eventTimelineEl.innerHTML = '';
+        list.forEach(function (ev) {
+          var badgeCls = ev.half === 1 ? 'badge badge-amber' : 'badge badge-emerald';
+          var row = document.createElement('div');
+          row.className = 'timeline-item';
+          row.innerHTML =
+            '<div class="ti-left">' +
+              '<span class="ti-time mono">' + formatTime(ev.timestamp) + '</span>' +
+              '<div class="ti-meta">' +
+                '<div class="ti-top">' +
+                  '<span class="' + badgeCls + '" style="font-size:10px;padding:1px 6px;">H' + ev.half + '</span>' +
+                  '<span>' + ev.label + '</span>' +
+                  '<span style="color:#94a3b8;font-size:11px;">' + (ev.zone || '') + '</span>' +
+                '</div>' +
+                (ev.note ? '<div class="ti-note">' + ev.note + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<button class="del-btn no-print" title="Delete event">✕</button>';
+
+          row.addEventListener('click', function (e) {
+            if (e.target.closest('.del-btn')) return;
+            var target = Math.max(0, ev.timestamp - 3);
+            jumpToTime(target);
+            showToast('Jumped to ' + formatTime(target) + ' (3s before)', 'info');
+          });
+          row.querySelector('.del-btn').addEventListener('click', function (e) {
+            e.stopPropagation();
+            state.events = state.events.filter(function (item) { return item.id !== ev.id; });
+            renderAll();
+          });
+          eventTimelineEl.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        renderPitchMarkers();
+        renderCoreCounts();
+        renderTrainingFocus();
+        renderTimeline();
+        $('printHeaderTitle').textContent = matchTitleInput.value.trim() || 'PitchPulse Match Analysis';
+        $('printHeaderMeta').textContent = 'View: ' + getActiveHalfLabel() + ' • Events: ' + getHalfEvents().length;
+        $('printHeaderDate').textContent = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      // Physical Exports
+      function getCleanSvgMarkup() {
+        var clone = pitchSvg.cloneNode(true);
+        clone.querySelectorAll('.hover-overlay, [data-no-print]').forEach(function (el) {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        });
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        return clone.outerHTML;
+      }
+
+      function triggerDownload(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      $('downloadSvgBtn').addEventListener('click', function () {
+        var blob = new Blob([getCleanSvgMarkup()], { type: 'image/svg+xml;charset=utf-8' });
+        triggerDownload(blob, 'pitchpulse-map-' + state.activeHalf + '.svg');
+        showToast('Downloaded SVG pitch map');
+      });
+
+      $('downloadPngBtn').addEventListener('click', function () {
+        var matchTitle = matchTitleInput.value.trim() || 'Grassroots Match Analysis';
+        var halfLabel = getActiveHalfLabel();
+        var dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        var count = getHalfEvents().length;
+        var svgBlob = new Blob([getCleanSvgMarkup()], { type: 'image/svg+xml;charset=utf-8' });
+        var svgUrl = URL.createObjectURL(svgBlob);
+        var img = new Image();
+        img.onload = function () {
+          var scale = 2, W = 720, H = 560;
+          var canvas = document.createElement('canvas');
+          canvas.width = W * scale;
+          canvas.height = H * scale;
+          var ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText(matchTitle, 32, 42);
+
+          ctx.fillStyle = '#4b5563';
+          ctx.font = '13px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText('Half: ' + halfLabel + '   |   Date: ' + dateStr + '   |   Events: ' + count, 32, 66);
+
+          ctx.drawImage(img, 32, 86, 656, 394);
+          ctx.strokeStyle = '#d1d5db';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(32, 86, 656, 394);
+
+          ctx.fillStyle = '#374151';
+          ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText('● Ball Won      ✕ Ball Lost      ○ Shot      |      Amber = 1st Half      Emerald = 2nd Half', 32, 514);
+
+          ctx.fillStyle = '#9ca3af';
+          ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText('Generated by PitchPulse Grassroots Football Video Analysis', 32, 538);
+
+          URL.revokeObjectURL(svgUrl);
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (blob) triggerDownload(blob, 'pitchpulse-sheet-' + state.activeHalf + '.png');
+              showToast('Downloaded 2x PNG coaching sheet');
+            }, 'image/png');
+          }
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(svgUrl);
+          showToast('PNG export failed in this browser.', 'error');
+        };
+        img.src = svgUrl;
+      });
+
+      function printSheet() {
+        var matchTitle = matchTitleInput.value.trim() || 'Grassroots Match Analysis';
+        var activeHalf = getActiveHalfLabel();
+        var dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        var svgMarkup = getCleanSvgMarkup();
+        var countsHtml = coreCountsEl.innerHTML;
+        var trainingHtml = trainingFocusEl.innerHTML;
+        var timelineHtml = eventTimelineEl.innerHTML;
+
+        var printHtml = '<!DOCTYPE html>' +
+          '<html lang="en"><head><meta charset="UTF-8" />' +
+          '<title>' + matchTitle + ' - Coaching Sheet</title>' +
+          '<style>' +
+          '@page{size:A4 portrait;margin:12mm;}' +
+          '*{box-sizing:border-box;}' +
+          'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:20px;line-height:1.4;}' +
+          '.toolbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:16px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:8px;}' +
+          '.toolbar button{background:#0f172a;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;}' +
+          '.header{border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;}' +
+          '.header h1{margin:0;font-size:20px;}' +
+          '.meta{font-size:12px;color:#4b5563;}' +
+          '.pitch-box{border:1px solid #d1d5db;border-radius:8px;padding:10px;text-align:center;margin-bottom:14px;background:#f9fafb;}' +
+          '.pitch-box svg{width:100%;max-width:640px;height:auto;}' +
+          '.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;font-size:12px;margin-top:8px;color:#374151;}' +
+          '.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}' +
+          '.card{border:1px solid #d1d5db;border-radius:8px;padding:12px;break-inside:avoid;}' +
+          '.card h2{margin:0 0 8px 0;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:#374151;border-bottom:1px solid #e5e7eb;padding-bottom:4px;}' +
+          '.counts-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}' +
+          '.count-btn{display:flex;justify-content:space-between;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;background:#fff;}' +
+          '.del-btn{display:none!important;}' +
+          '.card *,.timeline *{color:#111827!important;background:transparent!important;border-color:#e5e7eb!important;}' +
+          '.timeline-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e5e7eb;font-size:12px;}' +
+          '.ti-left{display:flex;gap:8px;align-items:center;}' +
+          '@media print{.toolbar{display:none!important;}body{padding:0;}}' +
+          '</style></head><body>' +
+          '<div class="toolbar"><span><strong>Print Preview</strong> — ' + matchTitle + ' (' + activeHalf + ')</span>' +
+          '<button onclick="window.print()">Print / Save as PDF</button></div>' +
+          '<div class="header"><div><h1>' + matchTitle + '</h1><div class="meta">Half View: <strong>' + activeHalf + '</strong></div></div>' +
+          '<div class="meta">Date: ' + dateStr + '</div></div>' +
+          '<div class="pitch-box">' + svgMarkup +
+          '<div class="legend"><span>● Ball Won</span><span>✕ Ball Lost</span><span>○ Shot</span><span>|</span>' +
+          '<span style="color:#d97706;">■ 1st Half (Amber)</span><span style="color:#059669;">■ 2nd Half (Emerald)</span></div></div>' +
+          '<div class="grid"><div class="card"><h2>Six Core Team Counts</h2><div class="counts-grid">' + countsHtml + '</div></div>' +
+          '<div class="card"><h2>Wednesday Training Focus</h2><div>' + trainingHtml + '</div></div></div>' +
+          '<div class="card timeline"><h2>Event Timeline</h2><div>' + timelineHtml + '</div></div>' +
+          '<script>window.addEventListener("load",function(){setTimeout(function(){try{window.print();}catch(e){}},350);});<\/script>' +
+          '</body></html>';
+
+        var popup = window.open('', 'PitchPulsePrintWindow', 'width=900,height=1000,scrollbars=yes,resizable=yes');
+        if (!popup) {
+          showToast('Popup blocked — using browser print fallback.', 'info');
+          window.print();
+          return;
+        }
+        popup.document.open();
+        popup.document.write(printHtml);
+        popup.document.close();
+        popup.focus();
+      }
+
+      $('printSheetBtn').addEventListener('click', printSheet);
+
+      // JSON / CSV Export & Import
+      $('exportJsonBtn').addEventListener('click', function () {
+        var payload = { app: 'PitchPulse', matchTitle: matchTitleInput.value.trim(), events: state.events };
+        triggerDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'pitchpulse-session.json');
+        showToast('Exported JSON session');
+      });
+
+      $('exportCsvBtn').addEventListener('click', function () {
+        var header = ['Timestamp', 'Seconds', 'Half', 'Type', 'Label', 'Zone', 'X', 'Y', 'Note'];
+        var rows = state.events.map(function (e) {
+          return [
+            formatTime(e.timestamp), e.timestamp, e.half, e.type,
+            '"' + String(e.label || '').replace(/"/g, '""') + '"',
+            e.zone || '', e.x !== null ? e.x : '', e.y !== null ? e.y : '',
+            '"' + String(e.note || '').replace(/"/g, '""') + '"'
+          ].join(',');
+        });
+        triggerDownload(new Blob([[header.join(',')].concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' }), 'pitchpulse-events.csv');
+        showToast('Exported CSV events');
+      });
+
+      $('importJsonInput').addEventListener('change', function (e) {
+        var file = e.target.files ? e.target.files[0] : null;
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result));
+            if (!Array.isArray(data.events)) throw new Error('Invalid JSON');
+            if (data.matchTitle) matchTitleInput.value = data.matchTitle;
+            state.events = data.events;
+            renderAll();
+            showToast('Imported ' + state.events.length + ' events');
+          } catch (err) {
+            showToast('Invalid JSON session file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      $('clearBoardBtn').addEventListener('click', function () {
+        openConfirm('Clear Board', 'Remove all tagged events and pitch markers from the current board?', function () {
+          state.events = [];
+          renderAll();
+          showToast('Board cleared', 'info');
+        });
+      });
+
+      matchTitleInput.addEventListener('input', renderAll);
+
+      // Initialize
+      loadLinks();
+      renderLinks();
+      syncClockUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
